@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameNexus – Gaming Command Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 3l18 10.5v21L24 45 6 34.5v-21z' fill='%2304060f' stroke='%2300e5ff' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='6' fill='%23ff2e93'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060f;--line:#1a2d42;--text:#e8f4fb;--dim:#8aa3b5;--cyan:#00e5ff;--magenta:#ff2e93;--violet:#8b5cf6;--lime:#b6ff3b;--amber:#ffb020;
+  --font:"Chakra Petch",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--text);font:400 15px/1.55 var(--font);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(45% 40% at 85% 5%,#00e5ff2e,transparent 70%),radial-gradient(40% 40% at 8% 25%,#ff2e9326,transparent 70%),radial-gradient(45% 45% at 60% 100%,#8b5cf633,transparent 70%),
+  linear-gradient(#18304a55 1px,transparent 1px),linear-gradient(90deg,#18304a55 1px,transparent 1px);
+  background-size:140% 140%,140% 140%,140% 140%,44px 44px,44px 44px;animation:aurora 28s ease-in-out infinite alternate;
+  -webkit-mask-image:linear-gradient(#000 60%,#0006);mask-image:linear-gradient(#000 60%,#0006)}
+@keyframes aurora{to{background-position:100% 60%,0 100%,0 0,0 0,0 0}}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.main{width:100%;padding:20px clamp(16px,3vw,48px) 44px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{flex:none;width:46px;height:46px;filter:drop-shadow(0 0 10px #00e5ff88) drop-shadow(0 0 14px #ff2e9355)}
+.orb{transform-origin:24px 24px;animation:spin 6s linear infinite}
+.top h1{font-size:clamp(24px,3.4vw,34px);font-weight:700;line-height:1;letter-spacing:.06em;
+  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta),var(--cyan));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 8s linear infinite}
+@keyframes sheen{to{background-position:250% 0}}
+.status{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:8px 14px;background:#08111b;font-weight:500}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.status[data-state=live] .dot{background:var(--lime);box-shadow:0 0 10px var(--lime);animation:blink 1.8s ease-in-out infinite}
+.status[data-state=cached] .dot{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+@keyframes blink{50%{opacity:.35}}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.c4{grid-column:span 4}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.col{display:grid;gap:14px;align-content:start}
+.grid>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+.grid>:nth-child(2){animation-delay:.12s}.grid>:nth-child(3){animation-delay:.24s}.grid>:nth-child(4){animation-delay:.36s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.panel{position:relative;background:linear-gradient(160deg,#101f2fd9,#070d16d9);border:1px solid var(--line);padding:16px;backdrop-filter:blur(8px)}
+.panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;border:2px solid;pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-color:var(--cyan) transparent transparent var(--cyan);filter:drop-shadow(0 0 4px var(--cyan))}
+.panel::after{bottom:-1px;right:-1px;border-color:transparent var(--magenta) var(--magenta) transparent;filter:drop-shadow(0 0 4px var(--magenta))}
+.panel h2{font-size:17px;font-weight:600;line-height:1.1;margin-bottom:12px;padding-left:11px;border-left:3px solid;border-image:linear-gradient(var(--cyan),var(--magenta)) 1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel h2 small{font-size:13px;color:var(--dim);font-weight:400}
+.core{position:relative;width:min(290px,100%);aspect-ratio:1;margin:0 auto}
+.core svg.rings{position:absolute;inset:0;width:100%;height:100%}
+.ring{fill:none;stroke:var(--line);stroke-width:1;transform-origin:center}
+.ring.v{stroke:var(--violet);stroke-dasharray:3 12;animation:spin 90s linear infinite reverse}
+.ring.a{stroke:var(--cyan);stroke-dasharray:2 10;animation:spin 60s linear infinite}
+.ring.b{stroke:var(--cyan);stroke-dasharray:60 300;stroke-width:2;animation:spin 14s linear infinite reverse;filter:drop-shadow(0 0 6px var(--cyan))}
+.ring.m{stroke:var(--magenta);stroke-dasharray:50 230;stroke-width:2;animation:spin 9s linear infinite;filter:drop-shadow(0 0 6px var(--magenta))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hub{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#13304a,#08111b 72%);
+  border:1px solid var(--cyan);display:grid;place-content:center;text-align:center;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 40px #00e5ff66,inset 0 0 30px #00e5ff33;border-color:var(--cyan)}50%{box-shadow:0 0 46px #ff2e9366,inset 0 0 30px #8b5cf644;border-color:var(--magenta)}}
+.hub b{font-size:clamp(26px,4vw,36px);line-height:1;color:#fff;text-shadow:0 0 18px var(--cyan)}
+.hub span{font-size:11px;line-height:1.2;color:var(--dim)}
+.spoke{stroke-width:1.5;opacity:.28}
+.packet{fill:none;stroke:var(--c);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--c));animation:flow 3.3s linear infinite}
+@keyframes flow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.sweep,.orbit{transform-origin:center}
+.sweep{animation:spin 7s linear infinite}
+.orbit{animation:spin var(--t,10s) linear infinite}
+.orbit circle{filter:drop-shadow(0 0 5px currentColor)}
+.ripple{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;border:1.5px solid var(--cyan);border-radius:50%;opacity:0;translate:-50% -50%;animation:ripple 4.5s ease-out infinite;pointer-events:none}
+@keyframes ripple{0%{scale:1;opacity:.55}100%{scale:2.3;opacity:0}}
+.hub b{animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{text-shadow:0 0 30px var(--magenta),0 0 8px #fff}}
+
+.node{--c:var(--cyan);position:absolute;width:25%;left:calc(50% + var(--x) * 38% - 12.5%);top:calc(50% + var(--y) * 38% - 12.5%);aspect-ratio:1;display:grid;place-content:center;justify-items:center;gap:1px;
+  border-radius:50%;background:#08111b;border:1px solid var(--c);transition:box-shadow .2s,transform .2s;font-size:11px;line-height:1.15;font-weight:500;text-align:center;animation:bob 5s ease-in-out infinite}
+.node:nth-of-type(2){animation-delay:-1.6s}.node:nth-of-type(3){animation-delay:-3.2s}
+@keyframes bob{50%{translate:0 -7px}}
+.node svg{width:20px;height:20px;stroke:var(--c);fill:none;stroke-width:1.7}
+.node:hover,.node:focus-visible{box-shadow:0 0 28px var(--c);transform:scale(1.1)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{--c:var(--cyan);padding:12px 14px;border-bottom:2px solid var(--c);transition:transform .2s}
+.stat:hover{transform:translateY(-3px)}
+.stat b{display:block;font-size:clamp(22px,2.4vw,30px);color:var(--c);line-height:1.1;text-shadow:0 0 16px var(--c);overflow-wrap:anywhere}
+.stat span{color:var(--dim);font-size:12px}
+.pl{display:grid;grid-template-columns:minmax(80px,130px) 1fr 28px;gap:12px;align-items:center;font-size:13px;margin-bottom:8px}
+.pl span:last-child{text-align:right;color:var(--dim)}
+.bar{height:8px;background:#0b1a25;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;transform-origin:left;animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.feed,.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;list-style:none;padding:0}
+.card{--c:var(--cyan);background:#0a131d;border:1px solid var(--line);display:flex;flex-direction:column;height:100%;transition:border-color .25s,box-shadow .25s,transform .25s;animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.card:hover{border-color:var(--c);box-shadow:0 8px 30px color-mix(in srgb,var(--c) 40%,transparent);transform:translateY(-4px)}
+.feed>:nth-child(4n+2),.news li:nth-child(4n+2) .card{--c:var(--magenta)}
+.feed>:nth-child(4n+3),.news li:nth-child(4n+3) .card{--c:var(--lime)}
+.feed>:nth-child(4n+4),.news li:nth-child(4n+4) .card{--c:var(--violet)}
+.thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(120deg,#0d2a3c,#1d1236,#0d2a3c);background-size:200% 100%;animation:shimmer 3s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .thumb img{transform:scale(1.07)}
+.thumb::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,#0a131d)}
+.ph{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--c);opacity:.6}
+.badge{position:absolute;z-index:1;top:8px;right:8px;background:var(--c);color:#04101a;font-weight:700;font-size:12px;padding:2px 9px}
+.card div.body{padding:12px 14px 14px;display:grid;gap:6px;flex:1;align-content:start}
+.card h3{font-size:15px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{color:var(--dim);font-size:13px}
+.tag{justify-self:start;border:1px solid var(--c,var(--cyan));color:var(--c,var(--cyan));padding:1px 9px;font-size:12px;transition:background .2s}
+button.tag:hover{background:#00e5ff22}
+.card .go{margin-top:auto;color:var(--c);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:#08111b;color:var(--dim);padding:4px 13px;font-size:13px;font-weight:500;transition:border-color .2s,color .2s,box-shadow .2s,background .2s}
+.chip:hover{border-color:var(--cyan);color:var(--text)}
+.chip[aria-pressed=true]{background:linear-gradient(90deg,#00e5ff2e,#ff2e932e);border-color:var(--cyan);color:#fff;box-shadow:0 0 14px #00e5ff55}
+.chip em{font-style:normal;opacity:.65;margin-left:6px}
+.more{display:block;margin:18px auto 0;padding:6px 22px;font-size:13px}
+.more[hidden]{display:none}
+.empty{color:var(--dim);grid-column:1/-1}
+@media(max-width:1000px){.c4,.c8{grid-column:span 12}}
+@media(max-width:1200px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.status .lbl2{display:none}.stats{gap:12px}.feed,.news{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="main">
+  <div class="top">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff2e93"/></linearGradient></defs>
+      <path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M24 14l10 5.8v11.4L24 37l-10-5.8V19.8z" fill="url(#lg)" opacity=".2"/>
+      <path d="M24 24V3M24 24l18 10.5M24 24L6 34.5" stroke="url(#lg)" stroke-width="1.6" opacity=".75"/>
+      <circle cx="24" cy="24" r="5.5" fill="url(#lg)"/><g class="orb"><circle cx="24" cy="9" r="2.6" fill="#b6ff3b"/></g></svg>
+    <h1>GameNexus</h1>
+    <div class="status" id="status" data-state="loading" role="status"><span class="dot"></span><span class="lbl2" id="stxt">Connecting</span></div>
+  </div>
+  <div class="grid">
+    <section class="panel c4" aria-label="Nexus core">
+      <h2>Nexus core</h2>
+      <div class="core">
+        <svg class="rings" viewBox="0 0 400 400" aria-hidden="true">
+          <line class="spoke" x1="200" y1="200" x2="200" y2="48" stroke="#00e5ff"/><line class="packet" pathLength="100" x1="200" y1="200" x2="200" y2="48" stroke-dasharray="7 93" style="--c:#00e5ff;animation-delay:0s"/><line class="spoke" x1="200" y1="200" x2="332" y2="276" stroke="#ff2e93"/><line class="packet" pathLength="100" x1="200" y1="200" x2="332" y2="276" stroke-dasharray="7 93" style="--c:#ff2e93;animation-delay:-1.1s"/><line class="spoke" x1="200" y1="200" x2="68" y2="276" stroke="#b6ff3b"/><line class="packet" pathLength="100" x1="200" y1="200" x2="68" y2="276" stroke-dasharray="7 93" style="--c:#b6ff3b;animation-delay:-2.2s"/><g class="sweep"><path d="M200 200L200 12A188 188 0 0 1 292 36Z" fill="#00e5ff" opacity=".13"/><line x1="200" y1="200" x2="200" y2="12" stroke="#00e5ff" stroke-width="1.5" opacity=".7"/></g><circle class="ring v" cx="200" cy="200" r="190"/><circle class="ring a" cx="200" cy="200" r="152"/><circle class="ring b" cx="200" cy="200" r="152"/><circle class="ring" cx="200" cy="200" r="100"/><circle class="ring m" cx="200" cy="200" r="100"/><g class="orbit" style="--t:11s"><circle cx="200" cy="48" r="3.5" fill="#b6ff3b"/></g><g class="orbit" style="--t:7s;animation-direction:reverse"><circle cx="200" cy="100" r="3" fill="#ff2e93"/></g><g class="orbit" style="--t:20s"><circle cx="200" cy="10" r="3" fill="#ffb020"/></g>
+        </svg>
+        <i class="ripple"></i><i class="ripple" style="animation-delay:1.5s;border-color:var(--magenta)"></i><i class="ripple" style="animation-delay:3s;border-color:var(--violet)"></i>
+        <div class="hub"><b id="hubnum">–</b><span>offers live now</span></div>
+        <a class="node" href="#deals" style="--x:0;--y:-1"><svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM12 8v12M3 8l3-4h12l3 4"/></svg>Free games</a>
+        <a class="node" href="#news" style="--x:.87;--y:.5;--c:var(--magenta)"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H4zM17 9h3v10h-3M7 9h7M7 13h7"/></svg>News</a>
+        <a class="node" href="#stats" style="--x:-.87;--y:.5;--c:var(--lime)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</a>
+      </div>
+    </section>
+    <div class="col c8" id="stats">
+      <div class="stats">
+        <section class="panel stat"><b id="s1">–</b><span>Total offers</span></section>
+        <section class="panel stat" style="--c:var(--lime)"><b id="s2">–</b><span>Combined value</span></section>
+        <section class="panel stat" style="--c:var(--magenta)"><b id="s3">–</b><span>Top platform</span></section>
+        <section class="panel stat" style="--c:var(--violet)"><b id="s4">–</b><span>Platforms covered</span></section>
+      </div>
+      <section class="panel"><h2>Offers by platform</h2><div id="plat"></div></section>
+    </div>
+    <section class="panel c12" id="deals">
+      <h2>Free games and giveaways <small id="count"></small></h2>
+      <div class="chips" id="chips" role="group" aria-label="Filter by platform"></div>
+      <div class="feed" id="feed" aria-live="polite"></div>
+    </section>
+    <section class="panel c12" id="news">
+      <h2>Live games news <span><small id="nstat">Loading</small> <button id="nrefresh" class="tag">Refresh</button></span></h2>
+      <ul class="news" id="newslist" aria-live="polite"></ul>
+      <button id="nmore" class="tag more" hidden>Show more news</button>
+    </section>
+  </div>
+</main>
+<script>
+(function(){
+  var API="https://www.gamerpower.com/api/giveaways", KEY="gn_cache_v1", TTL=30*60*1000;
+  var FALLBACK=[
+    {title:"Sample offer: Starter pack",worth:"$9.99",platforms:"PC",type:"DLC",open_giveaway_url:"#",thumbnail:""},
+    {title:"Sample offer: Strategy classic",worth:"$19.99",platforms:"Steam",type:"Game",open_giveaway_url:"#",thumbnail:""},
+    {title:"Sample offer: Racing bundle",worth:"$14.99",platforms:"Epic Games Store",type:"Game",open_giveaway_url:"#",thumbnail:""}
+  ];
+  var items=[], $=function(i){return document.getElementById(i)};
+
+  /* Cache */
+  function readCache(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+  function writeCache(d){try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:d}))}catch(e){}}
+
+  function setStatus(state,txt){var s=$("status");s.dataset.state=state;$("stxt").textContent=txt}
+
+  /* Load: fresh cache -> live API -> stale cache -> built-in sample */
+  function load(force){
+    var c=readCache();
+    if(!force&&c&&Date.now()-c.t<TTL){items=c.d;setStatus("live","Live data");render(c.t);return}
+    var ctl=new AbortController(), to=setTimeout(function(){ctl.abort()},8000);
+    fetch(API,{signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      clearTimeout(to);
+      if(!Array.isArray(d))throw 0;
+      items=d;writeCache(d);setStatus("live","Live data");render(Date.now());
+    }).catch(function(){
+      clearTimeout(to);
+      if(c){items=c.d;setStatus("cached","Cached data");render(c.t)}
+      else{items=FALLBACK;setStatus("cached","Offline sample");render(null)}
+    });
+  }
+
+  var PAL=["#00e5ff","#ff2e93","#b6ff3b","#8b5cf6","#ffb020","#2dd4ff"],
+      filter="",noAnim=false,still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function setNum(id,n,pre){var el=$(id),t0=null;pre=pre||"";
+    if(still||noAnim||!n){el.textContent=pre+n.toLocaleString();return}
+    (function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/900);el.textContent=pre+Math.round(n*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(f)})(performance.now())}
+  function render(){
+    
+    var shown=filter?items.filter(function(g){return String(g.platforms||"").split(",").map(function(p){return p.trim()}).indexOf(filter)>-1}):items;
+    var feed=$("feed");feed.textContent="";
+    if(!shown.length){var p=document.createElement("p");p.className="empty";p.textContent=filter?"No offers for "+filter+" right now. Choose All to see every offer.":"No offers are available right now. Select Refresh to try again.";feed.appendChild(p)}
+    shown.slice(0,24).forEach(function(g,gi){
+      var a=document.createElement("a");a.className="card";a.style.animationDelay=(gi*45)+"ms";a.href=g.open_giveaway_url||"#";a.target="_blank";a.rel="noopener noreferrer";
+      var t=document.createElement("div");t.className="thumb";
+      if(g.thumbnail){var im=document.createElement("img");im.loading="lazy";im.alt="";im.referrerPolicy="no-referrer";im.src=g.thumbnail;t.appendChild(im)}
+      if(g.worth&&g.worth!=="N/A"){var w=document.createElement("span");w.className="badge";w.textContent=g.worth;t.appendChild(w)}
+      var b=document.createElement("div");b.className="body";
+      var h=document.createElement("h3");h.textContent=g.title;
+      var m=document.createElement("div");m.className="meta";m.textContent=g.platforms||"";
+      var tg=document.createElement("span");tg.className="tag";tg.textContent=g.type||"Offer";
+      var go=document.createElement("span");go.className="go";go.textContent="Claim offer";
+      b.append(h,m,tg,go);a.append(t,b);feed.appendChild(a);
+    });
+    $("count").textContent=shown.length+" shown";
+    setNum("hubnum",items.length);setNum("s1",items.length);
+    var sum=0,plat={};
+    items.forEach(function(g){var n=parseFloat(String(g.worth||"").replace(/[^0-9.]/g,""));if(n)sum+=n;
+      String(g.platforms||"").split(",").forEach(function(p){p=p.trim();if(p)plat[p]=(plat[p]||0)+1})});
+    setNum("s2",Math.round(sum),"$");
+    var top=Object.keys(plat).sort(function(a,b){return plat[b]-plat[a]})[0];
+    $("s3").textContent=top||"–";
+    var pe=$("plat");pe.textContent="";var keys=Object.keys(plat).sort(function(x,y){return plat[y]-plat[x]}).slice(0,6);
+    if(!keys.length){pe.textContent="No platform data yet."}
+    keys.forEach(function(k,ix){var r=document.createElement("div"),n=document.createElement("span"),bar=document.createElement("span"),i=document.createElement("i"),c=document.createElement("span");
+      r.className="pl";bar.className="bar";n.textContent=k;c.textContent=plat[k];i.style.width=(plat[k]/plat[keys[0]]*100)+"%";i.style.background="linear-gradient(90deg,"+PAL[ix%6]+"99,"+PAL[ix%6]+")";i.style.boxShadow="0 0 10px "+PAL[ix%6]+"99";i.style.animationDelay=(ix*90)+"ms";bar.appendChild(i);r.append(n,bar,c);pe.appendChild(r)});
+    setNum("s4",Object.keys(plat).length);
+    var names=Object.keys(plat).sort(function(x,y){return plat[y]-plat[x]}).slice(0,10);
+    if(filter&&names.indexOf(filter)<0)names.push(filter);
+    var ch=$("chips");ch.textContent="";
+    [""].concat(names).forEach(function(v){var bt=document.createElement("button"),em=document.createElement("em");
+      bt.type="button";bt.className="chip";bt.dataset.v=v;bt.setAttribute("aria-pressed",String(v===filter));
+      bt.append(v||"All");em.textContent=v?(plat[v]||0):items.length;bt.appendChild(em);
+      bt.onclick=function(){filter=v;noAnim=true;render();noAnim=false;
+        var again=ch.querySelectorAll(".chip");for(var k=0;k<again.length;k++){if(again[k].dataset.v===v){again[k].focus();break}}};
+      ch.appendChild(bt)});
+  }
+
+  /* Live news with pictures: six game-news RSS feeds via rss2json, merged and newest first; r/Games as backup */
+  var NKEY="gn_news_v3", NTTL=15*60*1000, PAGE=12, newsAll=[], newsN=PAGE,
+      RSSKEY="", /* optional free rss2json key: more items per feed. Paste it here. */
+      FEEDS=[["IGN","https://feeds.feedburner.com/ign/games-all"],["GameSpot","https://www.gamespot.com/feeds/mashup/"],["PC Gamer","https://www.pcgamer.com/rss/"],
+             ["Eurogamer","https://www.eurogamer.net/feed"],["Rock Paper Shotgun","https://www.rockpapershotgun.com/feed"],["Polygon","https://www.polygon.com/rss/index.xml"]];
+  function imgOf(i){var e=i.enclosure&&i.enclosure.link,m=/<img[^>]+src=["']([^"']+)/i.exec((i.content||"")+(i.description||""));
+    var u=i.thumbnail||(e&&(/\.(jpe?g|png|webp|gif)(\?|$)/i.test(e)||/^image/.test(i.enclosure.type||""))?e:"")||(m?m[1]:"");
+    return u.replace(/^http:/,"https:")}
+  function fromFeed(name,j){return (j.items||[]).map(function(i){return {title:i.title,url:i.link,source:name,img:imgOf(i),t:new Date(String(i.pubDate||"").replace(" ","T")+"Z").getTime()||0}})}
+  function fromReddit(j){return j.data.children.map(function(c){return c.data}).filter(function(p){return !p.stickied&&!p.over_18}).map(function(p){
+    var pv=p.preview&&p.preview.images&&p.preview.images[0]&&p.preview.images[0].source&&p.preview.images[0].source.url;
+    return {title:p.title,url:"https://www.reddit.com"+p.permalink,source:"r/Games",img:pv||(/^https?:/.test(p.thumbnail)?p.thumbnail:"")}})
+    .sort(function(x,y){return (!!y.img)-(!!x.img)}).slice(0,30)}
+  function getJSON(u){var c=new AbortController(),to=setTimeout(function(){c.abort()},8000);
+    return fetch(u,{signal:c.signal}).then(function(r){clearTimeout(to);if(!r.ok)throw 0;return r.json()})}
+  function fetchFeed(f){return getJSON("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(f[1])+(RSSKEY?"&api_key="+RSSKEY+"&count=20":""))
+    .then(function(j){return fromFeed(f[0],j)}).catch(function(){return []})}
+  function fromAllFeeds(){return Promise.all(FEEDS.map(fetchFeed)).then(function(r){
+    var seen={},all=[].concat.apply([],r).filter(function(n){if(!n.title||!n.url||seen[n.url])return false;seen[n.url]=true;return true});
+    all.sort(function(x,y){return y.t-x.t});return all.slice(0,60)})}
+  function addNews(from,to){
+    var ul=$("newslist");
+    newsAll.slice(from,to).forEach(function(n,ni){var li=document.createElement("li"),a=document.createElement("a"),t=document.createElement("div"),ph=document.createElement("span"),b=document.createElement("div"),h=document.createElement("h3");
+      a.className="card";a.style.animationDelay=(ni*45)+"ms";a.href=n.url;a.target="_blank";a.rel="noopener noreferrer";
+      t.className="thumb";ph.className="ph";ph.textContent="◆";t.appendChild(ph);
+      if(n.img){var im=document.createElement("img");im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";im.onerror=function(){im.remove()};im.src=n.img;t.appendChild(im)}
+      b.className="body";h.textContent=n.title;
+      b.append(h);a.append(t,b);li.appendChild(a);ul.appendChild(li)});
+    $("nmore").hidden=to>=newsAll.length;
+  }
+  function showNews(list,label){
+    $("newslist").textContent="";newsAll=list;newsN=PAGE;addNews(0,PAGE);
+    $("nstat").textContent=label+", "+list.length+" stories";
+  }
+  $("nmore").onclick=function(){addNews(newsN,newsN+PAGE);newsN+=PAGE};
+  function loadNews(force){
+    var c;try{c=JSON.parse(localStorage.getItem(NKEY))}catch(e){}
+    if(!force&&c&&Date.now()-c.t<NTTL){showNews(c.d,"Live");return}
+    fromAllFeeds().then(function(d){if(!d.length)throw 0;return d})
+    .catch(function(){return getJSON("https://www.reddit.com/r/Games/hot.json?limit=40&raw_json=1").then(fromReddit)})
+    .then(function(d){if(!d.length)throw 0;try{localStorage.setItem(NKEY,JSON.stringify({t:Date.now(),d:d}))}catch(e){}showNews(d,"Live")})
+    .catch(function(){
+      if(c){showNews(c.d,"Cached")}
+      else{$("nstat").textContent="Unavailable";$("nmore").hidden=true;$("newslist").innerHTML='<li class="empty">News could not be loaded. Check your connection, then select Refresh.</li>'}
+    });
+  }
+  $("nrefresh").onclick=function(){$("nstat").textContent="Refreshing";loadNews(true);setStatus("loading","Refreshing");load(true)};
+  loadNews(false);
+  load(false);
+})();
+</script>
+</body>
+</html>

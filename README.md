@@ -1,6 +1,6 @@
 # GameNexus
 
-A futuristic gaming command center that runs entirely in your browser. It brings live free-game offers, giveaways and the latest games news into one glass-style dashboard set against a deep-space background.
+A gaming center that runs entirely in your browser. It brings live free-game offers, giveaways and the latest games news into one glass-style dashboard set against a deep-space background.
 
 Built with plain HTML, CSS and vanilla JavaScript. No build step, no dependencies, no API keys. Hosted for free on GitHub Pages.
 

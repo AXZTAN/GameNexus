@@ -1,103 +1,102 @@
-# GameNexus – Game Deals & Gaming News
+# GameNexus
 
-GameNexus is a simple gaming website that brings **free game deals, giveaways, and the latest gaming news** together in one place.
+A futuristic gaming command center that runs entirely in your browser. It brings live free-game offers, giveaways and the latest games news into one glass-style dashboard set against a deep-space background.
 
-Find games currently available for free, explore gaming offers, and keep up with news from popular gaming websites.
+Built with plain HTML, CSS and vanilla JavaScript. No build step, no dependencies, no API keys. Hosted for free on GitHub Pages.
+
+<!-- Add a screenshot here, for example: ![GameNexus screenshot](screenshot.png) -->
 
 ## Features
 
-### 🎮 Free Game Deals & Giveaways
-- Browse currently available game giveaways.
-- View game titles, estimated values, platforms, and offer types.
-- Open the original giveaway page to claim an offer.
-- Filter giveaways by gaming platform.
-- View an overview of available offers and platform statistics.
+- **Nexus core**: a compact overview panel with total offers, combined value, top platform, platforms covered, the news story count and an offers-by-platform bar chart.
+- **Free games and giveaways**: live offers with cover art, worth and platform. Filter buttons let you narrow the list to PC, Steam, Epic Games Store or any other platform in the data.
+- **Game News**: a vertical panel on the right with a featured story, then picture cards with a short summary, author and topic tags, newest first. A "Show more news" button loads more stories.
+- **Auto update**: offers and news sync together every 10 minutes while the page is open. A "Next sync" countdown in the header shows the time left, and selecting it syncs straight away. Unchanged data is not redrawn, so the page does not jump.
+- **Live data with cached fallback**: if the network or an API fails, the page shows the last saved data instead of an empty screen. A status pill shows Live data, Cached data or Offline sample.
+- **Cosmic glass interface**: frosted, rounded glass panels with glowing edges over a dark animated space background, with twinkling stars, shooting stars and drifting nebula clouds. A floating glass header stays at the top as you scroll.
+- **Interactive details**: cards and panels light up and tilt slightly toward the cursor, buttons lean toward it, the GameNexus title shimmers, and sections fade in one after another as you scroll.
+- **Responsive layout**: works on desktop, tablet and phone.
+- **Accessible motion**: animations and cursor effects stop for visitors who have reduced motion turned on.
 
-Game giveaway information is retrieved from the [GamerPower API](https://www.gamerpower.com/api).
+## Tech
 
-### 📰 Latest Gaming News
-- Browse gaming news from multiple gaming publications.
-- Read article headlines, summaries, and publication details.
-- Open the original articles from their publishers.
-- Load more articles using the **Show More News** option.
-- Refresh news manually.
+| Part | Choice |
+| --- | --- |
+| Markup, styling, logic | HTML, CSS and vanilla JavaScript in one `index.html` |
+| Font | Chakra Petch from Google Fonts, with a system font fallback |
+| Offers data | GamerPower public giveaways API |
+| News data | Game news RSS feeds read as JSON through rss2json, with r/Games as backup |
+| Hosting | GitHub Pages |
 
-News sources include:
-- IGN
-- GameSpot
-- PC Gamer
-- Eurogamer
-- Rock Paper Shotgun
-- Polygon
+## How data loading works
 
-Reddit's r/Games feed is also used as a fallback when RSS news data is unavailable.
+**Offers** (saved copy stays fresh for 30 minutes)
 
-### 🔄 Automatic Updates & Caching
-- Automatically synchronizes game deals and news.
-- Refreshes data every 10 minutes while the website is active.
-- Stores cached data in the browser using Local Storage.
-- Uses previously cached data when live requests fail.
-- Displays sample giveaway entries when neither live nor cached giveaway data is available.
+1. Use the saved copy if it is fresh.
+2. Otherwise call the GamerPower API with an 8-second timeout.
+3. If that fails, use the last saved copy.
+4. If nothing was ever saved, show three built-in sample offers.
 
-### ✨ Design & Experience
-- Dark futuristic visual design.
-- Responsive layout for desktop and mobile devices.
-- Animated backgrounds and visual effects.
-- Interactive cards and hover effects.
-- Scroll-based reveal animations.
-- Reduced-motion support for users who prefer fewer animations.
+**News** (saved copy stays fresh for 15 minutes)
 
-## Technologies Used
+1. Use the saved copy if it is fresh.
+2. Otherwise fetch every feed in parallel, merge them, remove duplicates and sort newest first. A feed that fails is skipped.
+3. If every feed fails, fall back to r/Games.
+4. If that fails too, use the last saved copy.
 
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Fetch API
-- Local Storage
-- Intersection Observer API
+Saved copies live in the visitor's browser `localStorage`. GameNexus has no server of its own.
 
-No frontend framework or build system is required.
+## Run locally
 
-## Data Sources & External Services
+Open `index.html` in a browser. Some browsers restrict network requests from `file://` pages, so a small local server is more reliable:
 
-| Service | Purpose |
-|---|---|
-| [GamerPower API](https://www.gamerpower.com/api) | Free game deals and giveaways |
-| [RSS2JSON](https://rss2json.com/) | Retrieves gaming news from RSS feeds |
-| [Reddit r/Games](https://www.reddit.com/r/Games/) | Fallback news source |
-| [Google Fonts](https://fonts.google.com/) | Chakra Petch font |
+```bash
+python3 -m http.server 8000
+```
 
-## Getting Started
+Then visit `http://localhost:8000`.
 
-1. Download or clone this repository.
-2. Open `index.html` in your web browser.
-3. Make sure you have an internet connection to retrieve live game deals, news, and external resources.
+## Deploy to GitHub Pages
 
-## GitHub Pages Deployment
+1. Create a GitHub repository and add `index.html`, `README.md` and `LICENSE` to the root.
+2. Go to **Settings > Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, select your main branch and the `/ (root)` folder, then save.
+4. After a minute, your site is live at `https://<your-username>.github.io/<repository-name>/`.
 
-GameNexus can be hosted using GitHub Pages.
+## Customize
 
-1. Open the repository on GitHub.
-2. Navigate to **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Select the `main` branch and `/ (root)` folder.
-5. Save your settings.
+Settings are near the top of the script and in the `:root` block of the CSS.
 
-GitHub Pages will publish the website.
+| What | Where |
+| --- | --- |
+| Colours | CSS variables in `:root` (`--cyan`, `--gold`, `--magenta`, `--violet`, `--lime`, `--amber`) |
+| Auto update interval | `SYNC` in the script (default 10 minutes) |
+| Offers cache time | `TTL` in the script (default 30 minutes) |
+| News cache time | `NTTL` in the script (default 15 minutes) |
+| News sources | the `FEEDS` list, where each entry is a name and a feed address |
+| Stories per feed | paste a free rss2json key into `RSSKEY` to request 20 items per feed instead of 10 |
+| Stories shown at a time | `PAGE` (default 12) |
+| Offers source | the `API` constant |
 
-## Important Notes
+## Limits
 
-- Game deals and gaming news depend on external services being available.
-- Cached information may be displayed when live data cannot be retrieved.
-- Sample giveaway entries are placeholders and do not represent real offers.
-- Estimated game values are provided as displayed by the giveaway data source.
-- Always check the original publisher or giveaway website for the latest information and offer conditions.
-- GameNexus is an independent project and is not affiliated with the gaming websites or services listed above.
+- Without an rss2json key, each news feed returns up to 10 items. A free key allows 10,000 requests a day.
+- Third-party APIs can change, rate limit or block browser requests. If a news feed never appears, check its address in `FEEDS`.
+- News images load from the original sites, so a site that blocks hotlinking will show a placeholder instead.
+- The blur and background effects can be heavy on older phones.
+
+## Roadmap
+
+- Split the page into separate CSS and JavaScript files
+- Save favourite games
+- More sections and pages
+
+## Credits
+
+- Offer data from [GamerPower](https://www.gamerpower.com)
+- News feeds converted with [rss2json](https://rss2json.com)
+- Font: [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch)
 
 ## License
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
-
----
-
-**GameNexus – Discover Game Deals. Stay Updated.**
+Released under the [MIT License](LICENSE).
